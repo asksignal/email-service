@@ -6,8 +6,8 @@ const nodemailer = require('nodemailer');
 const { initializeApp, cert } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
 
-// Импорт сервисного аккаунта
-const serviceAccount = require('./serviceAccountKey.json');
+// --- Загрузка сервисного аккаунта из переменной окружения ---
+const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
 
 // Инициализация Firebase Admin
 initializeApp({
@@ -40,17 +40,14 @@ app.post('/send-verification', async (req, res) => {
     return res.status(400).json({ error: 'Email и uid обязательны' });
   }
 
-  // Генерируем 6-значный код
   const code = Math.floor(100000 + Math.random() * 900000).toString();
 
   try {
-    // Сохраняем код в Firestore (используем обычный Date)
     await db.collection('users').doc(uid).set({
       verificationCode: code,
-      codeExpires: new Date(Date.now() + 10 * 60 * 1000), // 10 минут
+      codeExpires: new Date(Date.now() + 10 * 60 * 1000),
     }, { merge: true });
 
-    // Отправляем письмо
     const mailOptions = {
       from: process.env.FROM_EMAIL,
       to: email,
