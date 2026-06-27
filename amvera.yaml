@@ -1,0 +1,14 @@
+meta:
+  environment: node
+  toolchain:
+    name: npm
+    version: 18
+build:
+  artifacts:
+    - path: /
+      type: static
+  commands:
+    - npm install
+run:
+  command: node server.js
+  port: 5001
